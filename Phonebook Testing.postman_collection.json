@@ -1,0 +1,646 @@
+{
+	"info": {
+		"_postman_id": "42d044a8-3148-4d6f-88a9-b604f130c93e",
+		"name": "Phonebook Testing",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "44410000",
+		"_collection_link": "https://chris-3860720.postman.co/workspace/Chris's-Workspace~046eb5d9-3cdb-4b74-8190-5d202ab5ea33/collection/44410000-42d044a8-3148-4d6f-88a9-b604f130c93e?action=share&source=collection_link&creator=44410000"
+	},
+	"item": [
+		{
+			"name": "Valid_List",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"let entries = [\r",
+							"    { \"name\": \"Bruce Schneier\", \"phoneNumber\": \"12345\" },\r",
+							"    { \"name\": \"Schneier, Bruce\", \"phoneNumber\": \"(703)111-2121\" },\r",
+							"    { \"name\": \"Schneier, Bruce Wayne\", \"phoneNumber\": \"123-1234\" },\r",
+							"    { \"name\": \"O’Malley, John F.\", \"phoneNumber\": \"+1(703)111-2121\" },\r",
+							"    { \"name\": \"John O’Malley-Smith\", \"phoneNumber\": \"+32 (21) 212-2324\" },\r",
+							"    { \"name\": \"Cher\", \"phoneNumber\": \"1(703)123-1234\" },\r",
+							"    { \"name\": \"Bruce Schneier\", \"phoneNumber\": \"011 701 111 1234\" },\r",
+							"    { \"name\": \"Schneier, Bruce\", \"phoneNumber\": \"12345.12345\" },\r",
+							"    { \"name\": \"O’Malley, John F.\", \"phoneNumber\": \"011 1 703 111 1234\" }\r",
+							"];\r",
+							"\r",
+							"let index = parseInt(pm.collectionVariables.get(\"entry_index\") || \"0\");\r",
+							"\r",
+							"if (index >= entries.length) {\r",
+							"    postman.setNextRequest(null); // stop running\r",
+							"} else {\r",
+							"    let entry = entries[index];\r",
+							"    pm.variables.set(\"current_name\", entry.name);\r",
+							"    pm.variables.set(\"current_number\", entry.phoneNumber);\r",
+							"    pm.collectionVariables.set(\"entry_index\", index + 1);\r",
+							"}"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let index = parseInt(pm.collectionVariables.get(\"entry_index\") || \"0\");\r",
+							"\r",
+							"if (index < 9) {  // Make sure the loop runs only if it's within bounds\r",
+							"    postman.setNextRequest(\"Valid_List\");\r",
+							"} else {\r",
+							"    console.log(\"All entries processed, stopping the requests.\");\r",
+							"    postman.setNextRequest(null);  // Stop the loop\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "oauth2",
+					"oauth2": [
+						{
+							"key": "tokenRequestParams",
+							"value": [
+								{
+									"key": "audience",
+									"value": "https://phonebook-application.local8080",
+									"enabled": true,
+									"send_as": "request_body"
+								}
+							],
+							"type": "any"
+						},
+						{
+							"key": "clientSecret",
+							"value": "bPpC4Xk8cGJ0yTpNpz-RynVHaMY9u_gACeJXrEVI8ada_OkKzKuMdsqNtMizJEDq",
+							"type": "string"
+						},
+						{
+							"key": "clientId",
+							"value": "IJi8AjGUURngTknHKQn6RYPihSSXCG0D",
+							"type": "string"
+						},
+						{
+							"key": "accessTokenUrl",
+							"value": "https://dev-6wjjci48qka1bfke.us.auth0.com/oauth/token",
+							"type": "string"
+						},
+						{
+							"key": "tokenName",
+							"value": "Auth0",
+							"type": "string"
+						},
+						{
+							"key": "client_authentication",
+							"value": "body",
+							"type": "string"
+						},
+						{
+							"key": "scope",
+							"value": "read:phonebook read/write:phonebook",
+							"type": "string"
+						},
+						{
+							"key": "grant_type",
+							"value": "client_credentials",
+							"type": "string"
+						},
+						{
+							"key": "addTokenTo",
+							"value": "header",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"name\": \"{{current_name}}\",\r\n  \"phoneNumber\": \"{{current_number}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/phoneBook/add",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"phoneBook",
+						"add"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Invalid_List",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"let entries = [\r",
+							"    { \"name\": \"Ron O’’Henry\", \"phoneNumber\": \"(703)111-2121\" },\r",
+							"  { \"name\": \"Ron O’Henry-Smith-Barnes\", \"phoneNumber\": \"(703)111-2121\" },\r",
+							"  { \"name\": \"L33t Hacker\", \"phoneNumber\": \"(703)111-2121\" },\r",
+							"  { \"name\": \"<Script>alert(“XSS”)</Script>\", \"phoneNumber\": \"(703)111-2121\" },\r",
+							"  { \"name\": \"Brad Everett Samuel Smith\", \"phoneNumber\": \"(703)111-2121\" },\r",
+							"  { \"name\": \"select * from users;\", \"phoneNumber\": \"(703)111-2121\" },\r",
+							"  { \"name\": \"Ron O’Henry\", \"phoneNumber\": \"(703)111-2121\" },\r",
+							"  { \"name\": \"L33t Hacker\", \"phoneNumber\": \"(703)111-2121\" },\r",
+							"  { \"name\": \"Ron Henry\", \"phoneNumber\": \"123\" },\r",
+							"  { \"name\": \"Ron Henry\", \"phoneNumber\": \"1/703/123/1234\" },\r",
+							"  { \"name\": \"Ron Henry\", \"phoneNumber\": \"Nr 102-123-1234\" },\r",
+							"  { \"name\": \"Ron Henry\", \"phoneNumber\": \"<script>alert(“XSS”)</script>\" },\r",
+							"  { \"name\": \"Ron Henry\", \"phoneNumber\": \"7031111234\" },\r",
+							"  { \"name\": \"Ron Henry\", \"phoneNumber\": \"+1234 (201) 123-1234\" },\r",
+							"  { \"name\": \"Ron Henry\", \"phoneNumber\": \"(001) 123-1234\" },\r",
+							"  { \"name\": \"Ron Henry\", \"phoneNumber\": \"+01 (703) 123-1234\" },\r",
+							"  { \"name\": \"Ron Henry\", \"phoneNumber\": \"(703) 123-1234 ext 204\" }\r",
+							"];\r",
+							"\r",
+							"let index = parseInt(pm.collectionVariables.get(\"entry_index\") || \"0\");\r",
+							"\r",
+							"if (index >= entries.length) {\r",
+							"    pm.execution.setNextRequest(null); // stop running\r",
+							"} else {\r",
+							"    let entry = entries[index];\r",
+							"    pm.variables.set(\"current_name\", entry.name);\r",
+							"    pm.variables.set(\"current_number\", entry.phoneNumber);\r",
+							"    pm.collectionVariables.set(\"entry_index\", index + 1);\r",
+							"}"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let index = parseInt(pm.collectionVariables.get(\"entry_index\") || \"0\");\r",
+							"\r",
+							"if (index < 17) {  // only loop if not at the last entry (entries.length - 1)\r",
+							"    pm.execution.setNextRequest(\"Invalid_List\");\r",
+							"} else {\r",
+							"    console.log(\"Done processing all entries.\");\r",
+							"    pm.execution.setNextRequest(null); \r",
+							"}\r",
+							"pm.test(\"Response time is less than 200ms\", function () {\r",
+							"  pm.expect(pm.response.responseTime).to.be.below(200);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "oauth2",
+					"oauth2": [
+						{
+							"key": "tokenRequestParams",
+							"value": [
+								{
+									"key": "audience",
+									"value": "https://phonebook-application.local8080",
+									"enabled": true,
+									"send_as": "request_body"
+								}
+							],
+							"type": "any"
+						},
+						{
+							"key": "clientSecret",
+							"value": "bPpC4Xk8cGJ0yTpNpz-RynVHaMY9u_gACeJXrEVI8ada_OkKzKuMdsqNtMizJEDq",
+							"type": "string"
+						},
+						{
+							"key": "clientId",
+							"value": "IJi8AjGUURngTknHKQn6RYPihSSXCG0D",
+							"type": "string"
+						},
+						{
+							"key": "accessTokenUrl",
+							"value": "https://dev-6wjjci48qka1bfke.us.auth0.com/oauth/token",
+							"type": "string"
+						},
+						{
+							"key": "tokenName",
+							"value": "Auth0",
+							"type": "string"
+						},
+						{
+							"key": "client_authentication",
+							"value": "body",
+							"type": "string"
+						},
+						{
+							"key": "scope",
+							"value": "read:phonebook read/write:phonebook",
+							"type": "string"
+						},
+						{
+							"key": "grant_type",
+							"value": "client_credentials",
+							"type": "string"
+						},
+						{
+							"key": "addTokenTo",
+							"value": "header",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"name\": \"{{current_name}}\",\r\n  \"phoneNumber\": \"{{current_number}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/phoneBook/add",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"phoneBook",
+						"add"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "My_List",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"let entries = [\r",
+							"    { \"name\": \"Mr. & Mrs. Smith\", \"phoneNumber\": \"5551231234\" },\r",
+							"    { \"name\": \"Test User\", \"phoneNumber\": \"\" },\r",
+							"    { \"name\": \"\", \"phoneNumber\": \"555-9999\" },\r",
+							"    { \"name\": \"Dr. John Q. Public\", \"phoneNumber\": \"555.345.6789\" },\r",
+							"    { \"name\": \"José Ángel\", \"phoneNumber\": \"011 34 91 123 4567\" }\r",
+							"];\r",
+							"\r",
+							"let index = parseInt(pm.collectionVariables.get(\"entry_index\") || \"0\");\r",
+							"\r",
+							"if (index >= entries.length) {\r",
+							"    postman.setNextRequest(null); // stop running\r",
+							"} else {\r",
+							"    let entry = entries[index];\r",
+							"    pm.variables.set(\"current_name\", entry.name);\r",
+							"    pm.variables.set(\"current_number\", entry.phoneNumber);\r",
+							"    pm.collectionVariables.set(\"entry_index\", index + 1);\r",
+							"}"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let index = parseInt(pm.collectionVariables.get(\"entry_index\") || \"0\");\r",
+							"\r",
+							"if (index < 5) {  // only loop if not at the last entry (entries.length - 1)\r",
+							"    postman.setNextRequest(\"Invalid_List\");\r",
+							"} else {\r",
+							"    console.log(\"Done processing all entries.\");\r",
+							"    postman.setNextRequest(null); \r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "oauth2",
+					"oauth2": [
+						{
+							"key": "tokenRequestParams",
+							"value": [
+								{
+									"key": "audience",
+									"value": "https://phonebook-application.local8080",
+									"enabled": true,
+									"send_as": "request_body"
+								}
+							],
+							"type": "any"
+						},
+						{
+							"key": "clientSecret",
+							"value": "bPpC4Xk8cGJ0yTpNpz-RynVHaMY9u_gACeJXrEVI8ada_OkKzKuMdsqNtMizJEDq",
+							"type": "string"
+						},
+						{
+							"key": "clientId",
+							"value": "IJi8AjGUURngTknHKQn6RYPihSSXCG0D",
+							"type": "string"
+						},
+						{
+							"key": "accessTokenUrl",
+							"value": "https://dev-6wjjci48qka1bfke.us.auth0.com/oauth/token",
+							"type": "string"
+						},
+						{
+							"key": "tokenName",
+							"value": "Auth0",
+							"type": "string"
+						},
+						{
+							"key": "client_authentication",
+							"value": "body",
+							"type": "string"
+						},
+						{
+							"key": "scope",
+							"value": "read:phonebook read/write:phonebook",
+							"type": "string"
+						},
+						{
+							"key": "grant_type",
+							"value": "client_credentials",
+							"type": "string"
+						},
+						{
+							"key": "addTokenTo",
+							"value": "header",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"name\": \"{{current_name}}\",\r\n  \"phoneNumber\": \"{{current_number}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/phoneBook/add",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"phoneBook",
+						"add"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get_List",
+			"request": {
+				"auth": {
+					"type": "oauth2",
+					"oauth2": [
+						{
+							"key": "tokenRequestParams",
+							"value": [
+								{
+									"key": "audience",
+									"value": "https://phonebook-application.local8080",
+									"enabled": true,
+									"send_as": "request_body"
+								}
+							],
+							"type": "any"
+						},
+						{
+							"key": "clientSecret",
+							"value": "bPpC4Xk8cGJ0yTpNpz-RynVHaMY9u_gACeJXrEVI8ada_OkKzKuMdsqNtMizJEDq",
+							"type": "string"
+						},
+						{
+							"key": "clientId",
+							"value": "IJi8AjGUURngTknHKQn6RYPihSSXCG0D",
+							"type": "string"
+						},
+						{
+							"key": "accessTokenUrl",
+							"value": "https://dev-6wjjci48qka1bfke.us.auth0.com/oauth/token",
+							"type": "string"
+						},
+						{
+							"key": "tokenName",
+							"value": "Auth0",
+							"type": "string"
+						},
+						{
+							"key": "client_authentication",
+							"value": "body",
+							"type": "string"
+						},
+						{
+							"key": "scope",
+							"value": "read:phonebook read/write:phonebook",
+							"type": "string"
+						},
+						{
+							"key": "grant_type",
+							"value": "client_credentials",
+							"type": "string"
+						},
+						{
+							"key": "addTokenTo",
+							"value": "header",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/phoneBook/list",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"phoneBook",
+						"list"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete_By_Name",
+			"request": {
+				"auth": {
+					"type": "oauth2",
+					"oauth2": [
+						{
+							"key": "tokenRequestParams",
+							"value": [
+								{
+									"key": "audience",
+									"value": "https://phonebook-application.local8080",
+									"enabled": true,
+									"send_as": "request_body"
+								}
+							],
+							"type": "any"
+						},
+						{
+							"key": "clientSecret",
+							"value": "bPpC4Xk8cGJ0yTpNpz-RynVHaMY9u_gACeJXrEVI8ada_OkKzKuMdsqNtMizJEDq",
+							"type": "string"
+						},
+						{
+							"key": "clientId",
+							"value": "IJi8AjGUURngTknHKQn6RYPihSSXCG0D",
+							"type": "string"
+						},
+						{
+							"key": "accessTokenUrl",
+							"value": "https://dev-6wjjci48qka1bfke.us.auth0.com/oauth/token",
+							"type": "string"
+						},
+						{
+							"key": "tokenName",
+							"value": "Auth0",
+							"type": "string"
+						},
+						{
+							"key": "client_authentication",
+							"value": "body",
+							"type": "string"
+						},
+						{
+							"key": "scope",
+							"value": "read:phonebook read/write:phonebook",
+							"type": "string"
+						},
+						{
+							"key": "grant_type",
+							"value": "client_credentials",
+							"type": "string"
+						},
+						{
+							"key": "addTokenTo",
+							"value": "header",
+							"type": "string"
+						}
+					]
+				},
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/phoneBook/deleteByName?name=O’Malley, John F.",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"phoneBook",
+						"deleteByName"
+					],
+					"query": [
+						{
+							"key": "name",
+							"value": "O’Malley, John F."
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete_By_Number",
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/phoneBook/deleteByNumber",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"phoneBook",
+						"deleteByNumber"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "entry_index",
+			"value": "0",
+			"type": "string"
+		}
+	]
+}
